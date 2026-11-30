@@ -1,0 +1,5 @@
+# Extra packages for sim_mos.py, on top of web/requirements.txt + omnivoice
+# (which already bring torch, torchaudio and transformers used by the other scripts).
+speechbrain==1.1.2
+ruamel.yaml==0.17.40  # 0.18+ breaks hyperpyyaml used by speechbrain 1.1.2
+sentencepiece
