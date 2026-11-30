@@ -134,11 +134,14 @@ def normalize_vi(text: str) -> str:
     for pat, rep in ABBREVIATIONS:
         t = re.sub(pat, rep, t)
 
-    # dates: 15/11/2026, 11/2026, 15/11
-    t = _sub(r"\b(\d{1,2})/(\d{1,2})/(\d{4})\b",
-             lambda m: f"ngày {_int_words(m.group(1))} tháng {_int_words(m.group(2))} năm {number_to_words(int(m.group(3)))}", t)
-    t = _sub(r"\b(\d{1,2})/(\d{4})\b",
-             lambda m: f"tháng {_int_words(m.group(1))} năm {number_to_words(int(m.group(2)))}", t)
+    # dates: 15/11/2026, 11/2026, 15/11. A "ngày"/"tháng" already written before the date is reused, not doubled.
+    t = _sub(r"\b(?:([Nn]gày)\s+)?(\d{1,2})/(\d{1,2})/(\d{4})\b",
+             lambda m: f"{m.group(1) or 'ngày'} {_int_words(m.group(2))} tháng {_int_words(m.group(3))} năm {number_to_words(int(m.group(4)))}", t)
+    t = _sub(r"\b(?:([Tt]háng)\s+)?(\d{1,2})/(\d{4})\b",
+             lambda m: f"{m.group(1) or 'tháng'} {_int_words(m.group(2))} năm {number_to_words(int(m.group(3)))}", t)
+    # day/month without a year only after "ngày" (a bare 5/9 may be a fraction)
+    t = _sub(r"\b([Nn]gày)\s+(\d{1,2})/(\d{1,2})\b",
+             lambda m: f"{m.group(1)} {_int_words(m.group(2))} tháng {_int_words(m.group(3))}", t)
     # times: 10:30, 10h30, 10h
     t = _sub(r"\b(\d{1,2})[:h](\d{2})\b",
              lambda m: f"{number_to_words(int(m.group(1)))} giờ {number_to_words(int(m.group(2)))} phút", t)

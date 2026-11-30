@@ -1,4 +1,4 @@
-"""Runtime settings, read from environment variables so the same code runs on a laptop and on Kaggle."""
+"""Runtime settings, read from environment variables so the same code runs on any machine."""
 from __future__ import annotations
 
 import os
